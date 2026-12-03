@@ -46,6 +46,7 @@ error) on 1,007 sales: **30.4%**, against 36.4% for 5 random comps.
 | `lotwise/model_store/` | Trained models: `simple_picker.json`, `structure_ranker.py`, lot profile vocabulary and PCA |
 | `models/` | Training and evaluation scripts |
 | `pipelines/` | Data builds: universe, junk cleanup, lot profiles, structure comps load |
+| `package/` | What the app receives: `lotwise_model.py` (the fitted model as plain numbers, written by `export_model.py`), `valuation_rules.py` (how it values a lot, and the asking price decision), `INTEGRATION.md` (instructions for the app). `data_sql.py` and `check_package.py` check the package against the full engine. |
 
 ## Run it
 
@@ -57,6 +58,8 @@ export LOTWISE_DATABASE_URL=postgresql:///lotwise_simple
 cd models && ../.venv/bin/python train_simple_picker.py              # retrain the picker (add --activate-if-better to use it)
 ../.venv/bin/python eval_dollar_bsf.py --from 2024-12-13 --out preds.json   # held-out $/BSF accuracy
 ```
+
+To repackage after retraining: `.venv/bin/python package/export_model.py`, then `package/check_package.py`.
 
 No API keys, logins or user data are in this repo. Users, sessions, valuations and broker contacts stay in the app's
 database only.
