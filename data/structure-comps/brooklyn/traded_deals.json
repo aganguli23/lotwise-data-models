@@ -1,0 +1,101 @@
+[
+ {
+  "comp_id": "AR-2026051900108004",
+  "structure": "air_rights",
+  "source_doc_id": "2026051900108004",
+  "doc_type": "AGMT",
+  "deal_date": "2026-05-19",
+  "price": 7447442,
+  "rights_sf": 16000,
+  "bbls": [
+   "3010580033",
+   "3010580035",
+   "3010580036",
+   "3010580037",
+   "3010580038",
+   "3010580039"
+  ],
+  "granting_bbls": [
+   "3010580033",
+   "3010580035",
+   "3010580036",
+   "3010580037",
+   "3010580038"
+  ],
+  "grantor": "MBP / MCP / LM PLANNING 342-350 FLATBUSH TIC LLCs",
+  "grantee": "TP 2015 TR 354 FLATBUSH TIC LLC; MCP 354 FLATBUSH TIC II LLC",
+  "reason": "air rights from neighbors for the 358 Flatbush site (Traded SF, ACRIS amount)",
+  "notes": "358 Flatbush Ave: Traded says over 16,000 SF transferred from neighbors. Price is the ACRIS amount on the agreement (doc type AGMT, not DEVR, so it was never on the Development Rights tab). Same TIC family appears on both sides.",
+  "url": "https://traded.co/deals/new-york/development-site/sale/pintchik-family-sells-development-site-at-358-flatbush-avenue-for-18-11m/"
+ },
+ {
+  "comp_id": "GL-2025051300894001",
+  "structure": "ground_lease",
+  "source_doc_id": "2025051300894001",
+  "doc_type": "MLEA",
+  "deal_date": "2025-05-13",
+  "price": 138600000,
+  "term_years": 99,
+  "bbls": [
+   "3020960066",
+   "3020960069",
+   "3020960073"
+  ],
+  "reason": "99-yr ground lease of the 673-695 Fulton St assemblage (Traded price)",
+  "notes": "673, 691 and 695 Fulton St: Traded gives $138.6M for the 99-year ground lease. The memorandum's ACRIS amount ($1.54M) understated it, so the v4 judge had excluded it as too small. Read as total rent over the 99-year term (Traded's total lease value): as a present value it would put year-1 rent at 20 to 38% of land value, far above every other lease.",
+  "url": "https://traded.co/deals/new-york/development-site/sale/673-fulton-street/",
+  "price_basis": "total_lease_value"
+ },
+ {
+  "comp_id": "GL-2023122800629001",
+  "structure": "ground_lease",
+  "source_doc_id": "2023122800629001",
+  "doc_type": "MLEA",
+  "deal_date": "2023-12-22",
+  "price": 75000000,
+  "term_years": 99,
+  "bbls": [
+   "3032370023"
+  ],
+  "grantor": "TWO GUYS FROM GLENDALE, INC.",
+  "grantee": "1601 DEKALB OWNER LLC; 1601 DEKALB HOUSING DEVELOPMENT FUND CORPORATION",
+  "reason": "99-yr ground lease, 1601 Dekalb Ave (Traded price)",
+  "notes": "1601 Dekalb Ave: Traded gives $75M for the 99-year lease. The memorandum's ACRIS amount is $0. Read as total rent over the 99-year term (Traded's total lease value): as a present value it would put year-1 rent at 20 to 38% of land value, far above every other lease.",
+  "url": "https://traded.co/deals/new-york/development-site/lease/1601-dekalb-avenue-1/",
+  "price_basis": "total_lease_value"
+ },
+ {
+  "comp_id": "GL-TRADED-225SEIGEL",
+  "structure": "ground_lease",
+  "source_doc_id": null,
+  "doc_type": null,
+  "deal_date": "2026-03-04",
+  "price": 17000000,
+  "term_years": 99,
+  "bbls": [
+   "3030910063"
+  ],
+  "reason": "99-yr ground lease, 225 Seigel St (Traded price)",
+  "notes": "225 Seigel St: Traded gives $17M for the 99-year ground lease (lease article Mar 4 2026, land article Jul 27 2026). Not recorded in ACRIS yet.",
+  "url": "https://traded.co/deals/new-york/multifamily/lease/225-seigel-street/"
+ },
+ {
+  "comp_id": "AR-TRADED-543NOSTRAND",
+  "structure": "air_rights",
+  "source_doc_id": null,
+  "doc_type": null,
+  "deal_date": "2026-11-13",
+  "price": 607500,
+  "rights_sf": 4500,
+  "bbls": [
+   "3018670005",
+   "3018670007"
+  ],
+  "granting_bbls": [
+   "3018670005"
+  ],
+  "reason": "4,500 SF of air rights from 543 Nostrand Ave for 537-541 Nostrand (Traded price and SF)",
+  "notes": "537-541 Nostrand Ave: Traded says the $5.06M site sale included 4,500 SF of air rights from 543 Nostrand for $607,500. Not recorded in ACRIS yet.",
+  "url": "https://traded.co/deals/new-york/development-site/sale/537-541-nostrand-avenue-brooklyn/"
+ }
+]

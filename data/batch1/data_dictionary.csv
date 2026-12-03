@@ -1,0 +1,230 @@
+table,field,type,description,source_category,source_dataset,non_null,rows
+Dev_Site_Sales,sale_id,text,Sale key: date + borough + price (groups the lots of one multi-lot sale),Computed,DOF Annualized Sales (w2pb-icbu),2839,2839
+Dev_Site_Sales,sale_date,date/time,Sale date,Public dataset,DOF Annualized Sales (w2pb-icbu),2839,2839
+Dev_Site_Sales,sale_year,number,Sale year,Computed,DOF Annualized Sales (w2pb-icbu),2839,2839
+Dev_Site_Sales,borough_name,text,Borough,Public dataset,DOF Annualized Sales (w2pb-icbu),2839,2839
+Dev_Site_Sales,nta,text,Neighborhood Tabulation Area 2020 code,Public dataset,DOF Annualized Sales (w2pb-icbu),2834,2839
+Dev_Site_Sales,primary_bbl,text,Largest lot in the sale,Computed,DOF Annualized Sales (w2pb-icbu),2839,2839
+Dev_Site_Sales,lots_in_sale,number,Tax lots sold together in this sale,Computed,DOF Annualized Sales (w2pb-icbu),2839,2839
+Dev_Site_Sales,zonedist1,text,Primary zoning district on the lot (today),Public dataset,PLUTO (64uk-42ks),2456,2839
+Dev_Site_Sales,zoning_family,text,Residential / Commercial / Manufacturing / Mixed use (M/R),Computed,PLUTO (64uk-42ks),2839,2839
+Dev_Site_Sales,sale_price,number,"Sale price, USD (full price of the whole sale)",Public dataset,DOF Annualized Sales (w2pb-icbu),2839,2839
+Dev_Site_Sales,land_sf,number,Total land SF of the sale,Computed,DOF / PLUTO,2834,2839
+Dev_Site_Sales,bsf,number,Buildable SF of the sale (sum of lots; blank if any lot unresolved),Computed,derived,2419,2839
+Dev_Site_Sales,bsf_wide,number,BSF using wide-street FAR,Computed,derived,2419,2839
+Dev_Site_Sales,bsf_qah,number,BSF of the sale using QAH FAR (sum of lot_bsf_qah),Computed,derived,2419,2839
+Dev_Site_Sales,mih,text,"Y if any of MIH options 1-3 applies, else N (blank = lot not in PLUTO); for a sale, Y if any lot is Y",Computed,PLUTO (64uk-42ks),2484,2839
+Dev_Site_Sales,max_far,number,"Max as-of-right FAR across residential, commercial, manufacturing (narrow street); no bonuses",Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),2419,2839
+Dev_Site_Sales,price_per_bsf,number,sale_price / bsf  (MODEL TARGET),Computed,derived,2419,2839
+Dev_Site_Sales,price_per_bsf_wide,number,sale_price / bsf_wide,Computed,derived,2419,2839
+Dev_Site_Sales,price_per_bsf_qah,number,sale_price / bsf_qah,Computed,derived,2419,2839
+Dev_Site_Sales,price_per_land_sf,number,sale_price / land_sf,Computed,derived,2834,2839
+Dev_Site_Sales,all_lots_far_resolved,text,Y if every lot in the sale has a table FAR,Computed,derived,2839,2839
+Dev_Site_Sales,any_wide_narrow,text,Y if any lot's FAR depends on street width,Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),2839,2839
+Dev_Site_Sales,any_split_zone,text,Y if any lot is split-zoned,Computed,PLUTO (64uk-42ks),2839,2839
+Dev_Site_Sales,any_special_district,text,Y if any lot is in a special district,Computed,PLUTO (64uk-42ks),2839,2839
+Dev_Site_Sales,dob_nb_filings,number,New Building filings on the lot in DOB NOW,Computed,DOB NOW Job Filings (w9ak-ipjd),2839,2839
+Dev_Site_Sales,subway_dist_m,number,Meters to the nearest subway station,Computed,MTA Subway Stations (39hk-dx4f),2838,2839
+Dev_Site_Sales,latitude,number,Latitude,Public dataset,DOF Annualized Sales (w2pb-icbu),2838,2839
+Dev_Site_Sales,longitude,number,Longitude,Public dataset,DOF Annualized Sales (w2pb-icbu),2838,2839
+Dev_Site_Sales,usable_for_model,text,Y if the sale has a complete BSF,Computed,derived,2839,2839
+Dev_Site_Sales,ppbsf_outlier,text,"Y if land < 1,000 SF or $/BSF outside the borough's 1st-99th percentile; excluded from trends and valuation bases",Computed,derived,2839,2839
+Dev_Site_Sales,record_count,number,Always 1; sum to count rows in Tableau,Computed,helper,2839,2839
+Sale_Lots,sale_id,text,Sale key: date + borough + price (groups the lots of one multi-lot sale),Computed,DOF Annualized Sales (w2pb-icbu),3142,3142
+Sale_Lots,bbl,text,Borough-Block-Lot parcel ID (10 digits),Public dataset,DOF Annualized Sales (w2pb-icbu),3142,3142
+Sale_Lots,borough_name,text,Borough,Public dataset,DOF Annualized Sales (w2pb-icbu),3142,3142
+Sale_Lots,nta,text,Neighborhood Tabulation Area 2020 code,Public dataset,DOF Annualized Sales (w2pb-icbu),3137,3142
+Sale_Lots,sale_date,date/time,Sale date,Public dataset,DOF Annualized Sales (w2pb-icbu),3142,3142
+Sale_Lots,sale_year,number,Sale year,Computed,DOF Annualized Sales (w2pb-icbu),3142,3142
+Sale_Lots,sale_price,number,"Sale price, USD (full price of the whole sale)",Public dataset,DOF Annualized Sales (w2pb-icbu),3142,3142
+Sale_Lots,lots_in_sale,number,Tax lots sold together in this sale,Computed,DOF Annualized Sales (w2pb-icbu),3142,3142
+Sale_Lots,building_class_at_time_of,date/time,Building class at sale (V* = vacant land),Public dataset,DOF Annualized Sales (w2pb-icbu),3142,3142
+Sale_Lots,land_square_feet,number,Land SF reported by DOF at sale (0 = not reported),Public dataset,DOF Annualized Sales (w2pb-icbu),3141,3142
+Sale_Lots,lotarea,number,Lot area SF in today's PLUTO,Public dataset,PLUTO (64uk-42ks),2656,3142
+Sale_Lots,land_sf_used,number,"Land SF used for BSF: DOF at sale, else PLUTO today",Computed,DOF / PLUTO,3137,3142
+Sale_Lots,land_sf_source,text,Which land SF was used,Computed,derived,3142,3142
+Sale_Lots,zonedist1,text,Primary zoning district on the lot (today),Public dataset,PLUTO (64uk-42ks),2643,3142
+Sale_Lots,zonedist2,text,Second zoning district (split lot),Public dataset,PLUTO (64uk-42ks),76,3142
+Sale_Lots,overlay1,text,Commercial overlay (C1/C2),Public dataset,PLUTO (64uk-42ks),387,3142
+Sale_Lots,overlay2,text,Second commercial overlay,Public dataset,PLUTO (64uk-42ks),3,3142
+Sale_Lots,spdist1,text,Special purpose district,Public dataset,PLUTO (64uk-42ks),549,3142
+Sale_Lots,split_zone,text,Y if the lot has a second zoning district,Computed,PLUTO (64uk-42ks),3142,3142
+Sale_Lots,special_district,text,Y if in a special purpose district,Computed,PLUTO (64uk-42ks),3142,3142
+Sale_Lots,commercial_overlay,text,Y if a C1/C2 overlay is mapped,Computed,PLUTO (64uk-42ks),3142,3142
+Sale_Lots,zoning_family,text,Residential / Commercial / Manufacturing / Mixed use (M/R),Computed,PLUTO (64uk-42ks),3142,3142
+Sale_Lots,table_kind,text,Which zoning table resolved the district,Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),2643,3142
+Sale_Lots,residential_equivalent,text,Residential district equivalent of a C or M/R district,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),196,3142
+Sale_Lots,resid_far_narrow,number,Residential base FAR (narrow street where the table gives two),Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),2423,3142
+Sale_Lots,resid_far_wide,number,Residential base FAR on a wide street,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),2423,3142
+Sale_Lots,wide_narrow_differs,text,Y if the table gives different wide vs narrow street FAR,Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),2643,3142
+Sale_Lots,commercial_far,number,Commercial FAR from the table,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),160,3142
+Sale_Lots,manufacturing_far,number,Manufacturing FAR from the table,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),245,3142
+Sale_Lots,max_far,number,"Max as-of-right FAR across residential, commercial, manufacturing (narrow street); no bonuses",Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),2632,3142
+Sale_Lots,max_far_use,text,Use that gives the max FAR,Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),2632,3142
+Sale_Lots,max_far_wide,number,Max FAR if the lot is on a wide street,Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),2632,3142
+Sale_Lots,qah_far_narrow,number,Qualifying Affordable Housing FAR from the table (narrow street where it lists two); blank if the district has none,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),1060,3142
+Sale_Lots,qah_far_wide,number,Qualifying Affordable Housing FAR on a wide street,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),1060,3142
+Sale_Lots,max_far_qah,number,"Max FAR across uses using QAH residential FAR where the table has one, else normal FAR",Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),2632,3142
+Sale_Lots,far_status,text,resolved / lot not in today's PLUTO / zoning code not in FAR tables,Computed,derived,3142,3142
+Sale_Lots,lot_bsf,number,Buildable SF = land_sf_used x max_far,Computed,derived,2632,3142
+Sale_Lots,lot_bsf_wide,number,Buildable SF on the wide-street FAR,Computed,derived,2632,3142
+Sale_Lots,lot_bsf_qah,number,Buildable SF = land_sf_used x max_far_qah,Computed,derived,2632,3142
+Sale_Lots,mih_opt1,text,MIH Option 1 applies to the lot (PLUTO),Public dataset,PLUTO (64uk-42ks),2643,3142
+Sale_Lots,mih_opt2,text,MIH Option 2 applies (PLUTO),Public dataset,PLUTO (64uk-42ks),2643,3142
+Sale_Lots,mih_opt3,text,MIH Option 3 / Deep Affordability applies (PLUTO),Public dataset,PLUTO (64uk-42ks),2643,3142
+Sale_Lots,mih_opt4,text,MIH Workforce Option applies (PLUTO),Public dataset,PLUTO (64uk-42ks),2643,3142
+Sale_Lots,mih,text,"Y if any of MIH options 1-3 applies, else N (blank = lot not in PLUTO); for a sale, Y if any lot is Y",Computed,PLUTO (64uk-42ks),2643,3142
+Sale_Lots,pluto_max_far,number,"max(PLUTO residfar, commfar) - QA comparison only",Public dataset,PLUTO (64uk-42ks),2656,3142
+Sale_Lots,far_vs_pluto_diff,number,max_far - pluto_max_far (QA),Computed,derived,2632,3142
+Sale_Lots,lotfront,number,Lot frontage ft,Public dataset,PLUTO (64uk-42ks),2656,3142
+Sale_Lots,lotdepth,number,Lot depth ft,Public dataset,PLUTO (64uk-42ks),2656,3142
+Sale_Lots,lottype,number,Lot type code,Public dataset,PLUTO (64uk-42ks),2656,3142
+Sale_Lots,irrlotcode,text,Irregular lot flag,Public dataset,PLUTO (64uk-42ks),2656,3142
+Sale_Lots,bldgarea,number,Building area today (0 = still vacant),Public dataset,PLUTO (64uk-42ks),2656,3142
+Sale_Lots,builtfar,number,Built FAR today,Public dataset,PLUTO (64uk-42ks),2654,3142
+Sale_Lots,bldgclass_today,text,Building class today,Public dataset,PLUTO (64uk-42ks),2656,3142
+Sale_Lots,landuse_today,number,Land-use category today,Public dataset,PLUTO (64uk-42ks),2649,3142
+Sale_Lots,assessland,number,DOF assessed land value today,Public dataset,PLUTO (64uk-42ks),2656,3142
+Sale_Lots,cd,text,Community district,Public dataset,PLUTO (64uk-42ks),2653,3142
+Sale_Lots,dob_nb_filings,number,New Building filings on the lot in DOB NOW,Computed,DOB NOW Job Filings (w9ak-ipjd),3142,3142
+Sale_Lots,subway_dist_m,number,Meters to the nearest subway station,Computed,MTA Subway Stations (39hk-dx4f),3141,3142
+Sale_Lots,latitude,number,Latitude,Public dataset,DOF Annualized Sales (w2pb-icbu),3141,3142
+Sale_Lots,longitude,number,Longitude,Public dataset,DOF Annualized Sales (w2pb-icbu),3141,3142
+Sale_Lots,pluto_matched,text,Y if the lot is in today's PLUTO,Computed,PLUTO (64uk-42ks),3142,3142
+Sale_Lots,record_count,number,Always 1; sum to count rows in Tableau,Computed,helper,3142,3142
+Zoning_FAR_Lookup,zoning_code,text,Zoning district code as written in PLUTO,Public dataset,PLUTO (64uk-42ks),117,117
+Zoning_FAR_Lookup,table_kind,text,Which zoning table resolved the district,Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),117,117
+Zoning_FAR_Lookup,table_district,text,Zoning table section,Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),111,117
+Zoning_FAR_Lookup,residential_equivalent,text,Residential district equivalent of a C or M/R district,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),51,117
+Zoning_FAR_Lookup,resid_far_narrow,number,Residential base FAR (narrow street where the table gives two),Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),85,117
+Zoning_FAR_Lookup,resid_far_wide,number,Residential base FAR on a wide street,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),85,117
+Zoning_FAR_Lookup,wide_narrow_differs,text,Y if the table gives different wide vs narrow street FAR,Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),117,117
+Zoning_FAR_Lookup,qah_far_narrow,number,Qualifying Affordable Housing FAR from the table (narrow street where it lists two); blank if the district has none,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),63,117
+Zoning_FAR_Lookup,qah_far_wide,number,Qualifying Affordable Housing FAR on a wide street,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),63,117
+Zoning_FAR_Lookup,commercial_far,number,Commercial FAR from the table,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),30,117
+Zoning_FAR_Lookup,manufacturing_far,number,Manufacturing FAR from the table,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),37,117
+Zoning_FAR_Lookup,overlay_comm_far_in_r1_r5,number,C1/C2 overlay commercial FAR within R1-R5,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),10,117
+Zoning_FAR_Lookup,overlay_comm_far_in_r6_r10,number,C1/C2 overlay commercial FAR within R6-R10,Public dataset,DCP Zoning Districts Guide tables (mcp-engine zoning),10,117
+Zoning_FAR_Lookup,max_far_narrow,number,Max as-of-right FAR across uses (narrow street),Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),101,117
+Zoning_FAR_Lookup,max_far_use,text,Use that gives the max FAR,Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),101,117
+Zoning_FAR_Lookup,max_far_qah_narrow,number,Max FAR across uses with the QAH residential FAR (falls back to normal FAR where no QAH),Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),101,117
+Zoning_FAR_Lookup,far_sources,text,How the FAR was resolved,Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),99,117
+Price_Trend_Annual,borough_name,text,Borough,Public dataset,DOF Annualized Sales (w2pb-icbu),50,50
+Price_Trend_Annual,sale_year,number,Sale year,Computed,DOF Annualized Sales (w2pb-icbu),50,50
+Price_Trend_Annual,n_sales,number,Sales in the group,Computed,derived,50,50
+Price_Trend_Annual,median_price_per_bsf,number,Median $/BSF in the group,Computed,derived,50,50
+Price_Trend_Annual,median_price_per_land_sf,number,Median $/land SF in the group,Computed,derived,50,50
+Price_Trend_Annual,total_volume_usd,number,Sum of sale prices in the group,Computed,derived,50,50
+Price_Trend_Annual,yoy_change_median_ppbsf,number,Year-over-year % change in median $/BSF,Computed,derived,45,50
+Price_Trend_Zoning,zoning_family,text,Residential / Commercial / Manufacturing / Mixed use (M/R),Computed,PLUTO (64uk-42ks),40,40
+Price_Trend_Zoning,sale_year,number,Sale year,Computed,DOF Annualized Sales (w2pb-icbu),40,40
+Price_Trend_Zoning,n_sales,number,Sales in the group,Computed,derived,40,40
+Price_Trend_Zoning,median_price_per_bsf,number,Median $/BSF in the group,Computed,derived,40,40
+Price_Trend_Zoning,median_price_per_land_sf,number,Median $/land SF in the group,Computed,derived,40,40
+Referral_Partners,partner_id,text,Lotwise partner key,System,app,35,35
+Referral_Partners,partner_type,text,Broker / appraiser / valuation company,Computed,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Partners,business_name,text,Licensed business name,Public dataset,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Partners,license_holder_name,text,Licensee name as registered,Public dataset,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Partners,license_type,text,NYS license type,Public dataset,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Partners,license_number,text,NYS license / UID,Public dataset,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Partners,license_expiration_date,date/time,License expiration,Public dataset,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Partners,business_address_1,text,Business address,Public dataset,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Partners,business_city,text,City,Public dataset,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Partners,business_state,text,State,Public dataset,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Partners,business_zip,text,ZIP,Public dataset,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Partners,county,text,County,Public dataset,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Partners,license_active,text,Y if license unexpired as of 2026-10-14,Computed,NYS DOS licensee registries (data.ny.gov),35,35
+Referral_Supply,partner_category,text,Broker or appraiser population,Computed,NYS DOS licensee registries (data.ny.gov),48,48
+Referral_Supply,county,text,County,Public dataset,NYS DOS licensee registries (data.ny.gov),48,48
+Referral_Supply,borough,text,Borough for the county,Computed,NYS DOS licensee registries (data.ny.gov),48,48
+Referral_Supply,license_type,text,NYS license type,Public dataset,NYS DOS licensee registries (data.ny.gov),48,48
+Referral_Supply,licensees,number,Count of active licensees,Computed,NYS DOS licensee registries (data.ny.gov),48,48
+App_Users,user_id,text,User key,System,app,3,3
+App_Users,email,text,Login email (unique),User input,sign-up form,3,3
+App_Users,password_hash,text,Salted hash only; never plaintext,System,auth service,3,3
+App_Users,auth_provider,text,email / google / linkedin,User input,sign-up form,3,3
+App_Users,email_verified,text,Verified flag,System,auth service,3,3
+App_Users,mfa_enabled,text,MFA flag,User input,account settings,3,3
+App_Users,created_at,date/time,Record created timestamp,System,app,3,3
+App_Users,last_login_at,date/time,Last login timestamp,System,auth service,3,3
+App_Users,account_status,text,active / suspended / deleted,System,app,3,3
+App_Users,terms_accepted_at,date/time,ToS acceptance timestamp,User input,sign-up form,3,3
+App_Users,marketing_opt_in,text,Marketing consent,User input,sign-up form,3,3
+App_Profiles,user_id,text,User key,System,app,3,3
+App_Profiles,full_name,text,Name,User input,profile,3,3
+App_Profiles,phone,text,Phone,User input,profile,3,3
+App_Profiles,role,text,seller / buyer / advisor (UX step 2),User input,role selection,3,3
+App_Profiles,sub_role,text,"owner, developer, investor, broker, appraiser, attorney",User input,profile,3,3
+App_Profiles,company,text,Company,User input,profile,3,3
+App_Profiles,title,text,Job title,User input,profile,3,3
+App_Profiles,re_license_number,text,Advisor's NYS license number (checked against the DOS registry),User input,profile,1,3
+App_Profiles,license_verified,text,Y / N / pending,Computed,NYS DOS licensee registries (data.ny.gov),3,3
+App_Profiles,boroughs_of_interest,text,Markets the user cares about,User input,profile,3,3
+App_Profiles,asset_types_of_interest,text,Asset types,User input,profile,3,3
+App_Profiles,deal_size_range,text,Typical deal size,User input,profile,3,3
+App_Profiles,transaction_timeline,text,When they expect to transact,User input,profile,3,3
+App_Profiles,acquisition_channel,text,How they found Lotwise,User input,profile,3,3
+App_Property_Submissions,submission_id,text,Property intake key,System,app,3,3
+App_Property_Submissions,user_id,text,User key,System,app,3,3
+App_Property_Submissions,role_context,text,Seller or buyer for this submission,User input,intake,3,3
+App_Property_Submissions,bbl,text,Borough-Block-Lot parcel ID (10 digits),Public dataset,DOF Annualized Sales (w2pb-icbu),3,3
+App_Property_Submissions,borough_name,text,Borough,Public dataset,DOF Annualized Sales (w2pb-icbu),3,3
+App_Property_Submissions,transaction_types,text,Asset type being valued,User input,intake,3,3
+App_Property_Submissions,approved_dob_plans,text,"Existing approved DOB plans (job #, type, floor area)",User input,intake,2,3
+App_Property_Submissions,rent_roll_file,text,Uploaded rent roll,User input,intake upload,1,3
+App_Property_Submissions,intended_use,text,Residential / office / hotel / retail / industrial,User input,intake,3,3
+App_Property_Submissions,pricing_expectation_low,number,"Optional expected price, low",User input,intake,1,3
+App_Property_Submissions,pricing_expectation_high,number,"Optional expected price, high",User input,intake,1,3
+App_Property_Submissions,submitted_at,date/time,Submission timestamp,System,app,3,3
+App_Property_Submissions,subject_bsf,number,Subject buildable SF (zoning-table FAR x lot area),Computed,DCP Zoning Districts Guide tables (mcp-engine zoning),3,3
+App_Service_Orders,order_id,text,Service order key,System,app,3,3
+App_Service_Orders,user_id,text,User key,System,app,3,3
+App_Service_Orders,submission_id,text,Property intake key,System,app,3,3
+App_Service_Orders,tier_selected,text,Comps list / full report / broker valuation (UX step 4),User input,tier picker,3,3
+App_Service_Orders,quoted_price_usd,number,Price shown for the tier (0 in free MVP),System,pricing config,3,3
+App_Service_Orders,pricing_note,text,Pricing context,System,pricing config,3,3
+App_Service_Orders,upsell_offered,text,Upsell shown after delivery (UX step 5),System,app,2,3
+App_Service_Orders,upsell_accepted,text,Y/N,User input,app,2,3
+App_Service_Orders,status,text,Lifecycle status,System,app,3,3
+App_Service_Orders,created_at,date/time,Record created timestamp,System,app,3,3
+App_Valuations,valuation_id,text,Valuation key,System,app,3,3
+App_Valuations,submission_id,text,Property intake key,System,app,3,3
+App_Valuations,model_version,text,Model build used,Model-generated,model registry,3,3
+App_Valuations,output_unit,text,price/BSF,Model-generated,model,3,3
+App_Valuations,base_price_per_bsf,number,Comps-derived base $/BSF (step 1 of the valuation),Computed,Dev_Site_Sales,3,3
+App_Valuations,base_price_basis,text,How the base was computed,Computed,Dev_Site_Sales,3,3
+App_Valuations,n_comps_in_base,number,Sales feeding the base,Computed,Dev_Site_Sales,3,3
+App_Valuations,gbdt_multiple,text,CatBoost property-specific multiple (Phase 2 - pending),Model-generated,CatBoost,0,3
+App_Valuations,predicted_price_per_bsf,text,base x multiple (pending),Model-generated,CatBoost,0,3
+App_Valuations,predicted_total_value,text,predicted $/BSF x subject_bsf (pending),Model-generated,CatBoost,0,3
+App_Valuations,confidence_low,text,Lower bound (pending),Model-generated,CatBoost,0,3
+App_Valuations,confidence_high,text,Upper bound (pending),Model-generated,CatBoost,0,3
+App_Valuations,created_at,date/time,Record created timestamp,System,app,3,3
+App_Valuation_Comps,valuation_id,text,Valuation key,System,app,15,15
+App_Valuation_Comps,comp_sale_id,text,Comp sale_id in Dev_Site_Sales,Computed,comps engine,15,15
+App_Valuation_Comps,comp_rank,number,Rank within the valuation's comp set,Computed,comps engine,15,15
+App_Valuation_Comps,distance_km,number,Subject-to-comp distance,Computed,comps engine,15,15
+App_Valuation_Comps,similarity_score,number,Placeholder 1/(1+km); production = feature similarity,Computed,comps engine,15,15
+App_Valuation_Comps,comp_price_per_bsf,number,Comp $/BSF,Computed,Dev_Site_Sales,15,15
+App_Reports,report_id,text,PDF report key,System,app,2,2
+App_Reports,valuation_id,text,Valuation key,System,app,2,2
+App_Reports,order_id,text,Service order key,System,app,2,2
+App_Reports,pdf_path,text,Stored PDF,System,report service,2,2
+App_Reports,content_hash,text,Hash for timestamped recordkeeping,System,report service,2,2
+App_Reports,generated_at,date/time,Report time,System,report service,2,2
+App_Reports,download_count,number,Downloads,System,app,2,2
+App_Referral_Matches,match_id,text,Referral match key,System,app,3,3
+App_Referral_Matches,submission_id,text,Property intake key,System,app,3,3
+App_Referral_Matches,user_id,text,User key,System,app,3,3
+App_Referral_Matches,partner_id,text,Lotwise partner key,System,app,3,3
+App_Referral_Matches,partner_type,text,Broker / appraiser / valuation company,Computed,NYS DOS licensee registries (data.ny.gov),3,3
+App_Referral_Matches,match_score,number,AI match score 0-1,Model-generated,matching model,3,3
+App_Referral_Matches,match_reasons,text,Why matched,Model-generated,matching model,3,3
+App_Referral_Matches,user_opt_in_at,date/time,User consent to share details (UX step 6),User input,referral opt-in,2,3
+App_Referral_Matches,status,text,Lifecycle status,System,app,3,3
+Collection_Log,called_at_utc,date/time,When the call ran,System,collector,79,79
+Collection_Log,domain,text,Data domain,System,collector,79,79
+Collection_Log,dataset_id,text,Dataset ID,System,collector,79,79
+Collection_Log,purpose,text,Why the call was made,System,collector,79,79
+Collection_Log,soql,text,Query parameters (token omitted),System,collector,79,79
+Collection_Log,rows_returned,number,Rows in response,System,collector,79,79
