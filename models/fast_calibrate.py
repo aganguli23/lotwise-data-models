@@ -5,14 +5,15 @@ Identical rules to the live engine (engines/comps.candidates + engines/devsite.p
               outlier, own lot excluded, smallest box (0.015 ... 0.6 deg) holding >= min_candidates rows;
               frontage band widens 0 -> 1 -> 2, then the window widens to 3 and 5 years, until >= 5 candidates
   features    engines/comps.features (incl. NTA price level as of the date and the lot-profile PCA differences)
-  scores      the live comp picker: the simple picker's regression weights (with its k-means segment gate), or the
-              hand-weighted baseline when it is not active
+  scores      the live comp picker: the exported CatBoost model evaluated as arrays (oblivious trees, same bit math), or
+              the hand-weighted baseline when no trained model is active
   base        top 5, softmax(score / 0.6) weights, geometric mean of NTA-normalized $/BSF
 Every run first checks a sample of sales against the slow path (engines.devsite.fee_ppbsf) and stops if any differs.
 
   cd lotwise/final/api && ../models/.venv/bin/python ../models/fast_calibrate.py [--check 40] [--workers 8]
 Then the structure steps (fast already): python -m lotwise.calibrate_v2 --skip-fee   (see calibrate_v2.run_all)"""
 import argparse
+import importlib
 import json
 import math
 import multiprocessing as mp
@@ -64,12 +65,6 @@ def load():
         "rows": elig,
     }
     A["has_pcs"] = ~np.isnan(A["pcs"][:, 0])
-    try:   # market segment per sale (simple picker); -1 = unknown
-        cl = {r["sale_id"]: r["cluster"] for r in db.all("SELECT sale_id, cluster FROM dev_site_sales")}
-    except Exception:
-        cl = {}
-    A["cluster"] = np.array([cl.get(r["sale_id"]) if cl.get(r["sale_id"]) is not None else -1 for r in elig])
-    A["subj_cluster"] = A["cluster"]
     return A
 
 
@@ -104,30 +99,63 @@ def months_back(as_of_day: int, months: int) -> int:
 
 
 # ---------------------------------------------------------------- picker as arrays
+class FastTrees:
+    """Vectorized evaluation of the exported CatBoost model (model_store/comp_ranker.py), same math as apply_catboost_model."""
+
+    def __init__(self, module):
+        m = module.catboost_model
+        self.idx = list(m.float_features_index)
+        self.borders = [np.array(b, dtype=float) for b in m.float_feature_borders]
+        self.depth = np.array(m.tree_depth)
+        self.split_border = np.array(m.tree_split_border)
+        self.split_feat = np.array(m.tree_split_feature_index)
+        self.xor = np.array(m.tree_split_xor_mask)
+        self.leaves = np.array([v[0] if isinstance(v, (list, tuple)) else v for v in m.leaf_values], dtype=float)
+        self.scale, self.bias = float(m.scale), float(m.biases[0])
+
+    def __call__(self, X: np.ndarray) -> np.ndarray:
+        n = X.shape[0]
+        bins = []
+        for i, b in enumerate(self.borders):
+            if len(b):
+                bins.append((X[:, self.idx[i]][:, None] > b[None, :]).sum(1))
+        Bm = np.stack(bins, 1) if bins else np.zeros((n, 0))
+        out = np.zeros(n)
+        si, li = 0, 0
+        for d in self.depth:
+            index = np.zeros(n, dtype=np.int64)
+            for k in range(d):
+                index |= (((Bm[:, self.split_feat[si + k]] ^ self.xor[si + k]) >= self.split_border[si + k]).astype(np.int64) << k)
+            out += self.leaves[li + index]
+            si += d
+            li += 1 << d
+        return self.scale * out + self.bias
+
+
+OVERRIDE = {}   # {"scorer": fn(X) -> scores}: the evaluation scores other pickers (hand-weighted, random) through this
+
+
 def make_scorer():
+    if OVERRIDE.get("scorer"):
+        return OVERRIDE["scorer"], OVERRIDE.get("version", "override")
     r = get_ranker()
-    if r.kind == "simple":
-        m = r.model
-        idx = [C.FEATURES.index(f) for f in m["pair_features"]]
-        mu, sd, beta = np.array(m["pair_mean"]), np.array(m["pair_std"]), np.array(m["beta"])
-        G["cluster_order"] = m["cluster_order"]
-        # softmax(score / 0.6) downstream == softmax(-beta . z): the live SimpleRanker scales the same way
-        return (lambda X: 0.6 * -(((X[:, idx] - mu) / sd) @ beta)), r.version
     w = np.array([BASELINE_WEIGHTS.get(k, 0.0) for k in C.FEATURES])
+    if r.kind == "trained":
+        return FastTrees(importlib.import_module("lotwise.model_store.comp_ranker")), r.version
+    if r.kind == "corrected":
+        trees = FastTrees(importlib.import_module("lotwise.model_store.comp_ranker"))
+        return (lambda X: X @ w + trees(X)), r.version
     return (lambda X: X @ w), r.version
 
 
 # ---------------------------------------------------------------- one reverse valuation
-def cands_feats(i: int, allowed: np.ndarray | None = None):
-    """Candidates (same rules as engines/comps.candidates, optionally gated to `allowed` clusters) and their features."""
-    A, cfg = G["A"], G["cfg"]
+def fee_base(i: int) -> tuple[float, int, bool] | None:
+    A, cfg, scorer, mults = G["A"], G["cfg"], G["scorer"], G["mults"]
     r = A["rows"][i]
     as_of = int(A["day"][i])
     lat, lon = A["lat"][i], A["lon"][i]
     sf = A["front"][i]
     base_mask = (A["bbl"] != A["bbl"][i]) & (A["permit_day"] < as_of) & (A["day"] < as_of) & (A["boro"] == A["boro"][i])
-    if allowed is not None:
-        base_mask &= np.isin(A["cluster"], allowed)
     plan = [(float(cfg["window_years"]), w, False) for w in (0, 1, 2)] + [(float(y), 2, False) for y in cfg["fallback_years"]]
     plan.append((float(cfg["fallback_years"][-1]), 2, True))   # last resort: wider box, still the subject's borough
     k = int(cfg["fee_k"])
@@ -150,7 +178,7 @@ def cands_feats(i: int, allowed: np.ndarray | None = None):
         if len(cand) >= k:
             break
     if cand is None or len(cand) < k:
-        return None, None, None
+        return None
     # features (engines/comps.features), vectorized
     lv = G["levels"].setdefault(as_of, nta_levels_for(A, as_of))
     s_lvl = lv.get(A["nta"][i])
@@ -186,29 +214,6 @@ def cands_feats(i: int, allowed: np.ndarray | None = None):
         for j in range(C.N_PC):
             feats[f"pc_d{j}"] = np.full(len(cand), 9.0)
     X = np.stack([feats[f_] for f_ in C.FEATURES], 1)
-    return cand, X, window
-
-
-def gated(i: int):
-    """Cluster gate: the subject's market segment first, then the next-closest segments until 5 comps qualify."""
-    A = G["A"]
-    order = G.get("cluster_order")
-    if order is None or A["subj_cluster"][i] < 0:
-        return cands_feats(i)
-    seq = order[A["subj_cluster"][i]]
-    for m in range(1, len(seq) + 1):
-        cand, X, window = cands_feats(i, seq[:m])
-        if cand is not None:
-            return cand, X, window
-    return None, None, None
-
-
-def fee_base(i: int) -> tuple[float, int, bool] | None:
-    A, cfg, scorer, mults = G["A"], G["cfg"], G["scorer"], G["mults"]
-    k = int(cfg["fee_k"])
-    cand, X, window = gated(i)
-    if cand is None:
-        return None
     sc = scorer(X)
     order = np.argsort(-sc, kind="stable")[:k]
     top_s = sc[order]

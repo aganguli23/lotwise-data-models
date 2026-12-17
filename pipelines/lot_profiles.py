@@ -17,14 +17,14 @@ from pathlib import Path
 import httpx
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "api"))
 from lotwise import db  # noqa: E402
 from lotwise import lot_profile as LP  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 CACHE = Path(__file__).resolve().parent / ".cache"
 ENV = {}
-for line in (open(ROOT / ".env") if (ROOT / ".env").exists() else []):   # optional: copy .env.example to .env
+for line in open(ROOT / ".env"):
     line = line.strip()
     if line and not line.startswith("#") and "=" in line:
         k, v = line.split("=", 1)

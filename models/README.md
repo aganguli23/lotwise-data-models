@@ -1,19 +1,23 @@
-# Models (run on a Mac, outside the app)
+# Training (runs on the Mac, never on the e2-micro)
 
-The comp picker is a standalone model. These scripts read the comp database and write the files the app loads from
-`api/lotwise/model_store/`. The app never trains anything.
-
-One time setup of the training venv:
+One-time setup of the training venv (keeps CatBoost/torch out of the API):
 ```
-cd lotwise/final_simple/api
-python3.11 -m venv ../models/.venv && ../models/.venv/bin/python -m pip install -r requirements.txt -r ../models/requirements.txt
+cd lotwise/final/api
+python3.11 -m venv ../models/.venv && ../models/.venv/bin/pip install -r requirements.txt -r ../models/requirements.txt
+```
+Pull the live DB first if the team entered data on the deployed admin (queues, press deals, calibrations, multiples):
+```
+gcloud compute ssh basic-test-web --zone us-east1-b --project rc-connect-page --command "sudo -u lotwise pg_dump -Fc lotwise" > /tmp/lotwise_live.dump
+dropdb lotwise && createdb lotwise && pg_restore --no-owner -d lotwise /tmp/lotwise_live.dump
 ```
 
 | Step | Command (from `api/`) | Result |
 |---|---|---|
-| 1. Simple picker | `../models/.venv/bin/python ../models/train_simple_picker.py` then `--activate-if-better` | Fits k-means (12 market segments on 28 lot profile columns) and the regression weights (beta over 13 comp vs site Xs). Writes `model_store/simple_picker.json` and prints v1 vs 5 random comps on held-out sales with a Wilcoxon p value. Goes live only if it beats random. |
-| 2. Fee calibration | `../models/.venv/bin/python ../models/fast_calibrate.py` | Re-values every completed sale as of its own date (vectorized and parallel, about 1 minute) and refits the NTA multiples. `--check-only` compares it to the live engine. |
-| 3. Structure calibration | `.venv/bin/python -c "from lotwise import db, calibrate_v2 as K; db.pool.open(); K.backfill_structure(); K.calibrate_structures(); K.backtest_structures()"` | Air rights and ground lease multiples by NTA, plus backtests in Admin. |
-| 4. Structure picker (optional) | `../models/.venv/bin/python ../models/train_structure_ranker.py --activate-if-better` | Linear weights for ordering up to 3 nearby same-structure deals, tested leave one out on real deals. |
+| 1. Comp picker | `../models/.venv/bin/python ../models/train_comp_ranker.py --dry-run` then `--activate` | `api/lotwise/model_store/comp_ranker.py` (pure Python) + registry `comp_ranker` kind=trained. Prints baseline vs trained valuation error on held-out recent sales. Labels: auto (how well a comp predicts the subject's actual $/BSF) + seller/team comp edits. |
+| 2–3. Calibration | `.venv/bin/python ../models/calibrate_from_sales.py --year-from 2019` | reverse valuations of every sold development site → Admin › Calibration › per-NTA summary. Ground-lease / air-rights deals: Admin › Calibration workbench (structure selector) one by one. |
+| 4. Multiples | Admin › NTA multiples, Structure factors | values the engine uses on the next valuation (history kept). Rerun step 1 after multiples change: comp $/BSF is NTA-normalized. |
+| 5. Referral matcher | `../models/.venv/bin/python ../models/train_referral_matcher.py --dry-run` then `--activate` | needs ≥30 handoffs with outcomes (Admin › Referral partners › handoffs). |
+| 6. Price forecast | `../models/.venv/bin/python ../models/train_price_forecast.py --dry-run` then `--activate` | `model_store/price_forecast.json`; Admin › Market trend shows it. Scaffold: tune window, architecture, blend weights. |
 
-Rerun step 1 after the multiples change, because comp $/BSF is NTA normalized. The Ys and Xs are listed in the main README.
+Then redeploy: `deploy/deploy.sh lotwise/final lotwise draft1` (ships code, model_store and the DB).
+Feature list for the comp picker is `FEATURES` in `api/lotwise/engines/comps.py` (append only; retrain after changes).

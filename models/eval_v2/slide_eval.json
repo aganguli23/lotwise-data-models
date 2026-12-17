@@ -1,0 +1,163 @@
+{
+ "n": 1007,
+ "from": "2024-12-13",
+ "to": "2026-09-25",
+ "models": {
+  "v1": {
+   "median_abs_pct_err": 30.4,
+   "within_25pct": 44.1,
+   "r2_log": 0.483,
+   "median_dollar_miss": 300058,
+   "mean_dollar_miss": 1773855
+  },
+  "v2": {
+   "median_abs_pct_err": 26.7,
+   "within_25pct": 47.9,
+   "r2_log": 0.554,
+   "median_dollar_miss": 273606,
+   "mean_dollar_miss": 1694983
+  },
+  "random": {
+   "median_abs_pct_err": 35.6,
+   "within_25pct": 29.1,
+   "r2_log": 0.451,
+   "median_dollar_miss": 406499,
+   "mean_dollar_miss": 1809392
+  }
+ },
+ "median_sale_price": 1221900,
+ "tests": {
+  "v2_vs_v1": {
+   "wilcoxon_p": 5.56e-06,
+   "median_log_err_diff_ci95": [
+    -0.046,
+    -0.009
+   ],
+   "share_closer_pct": 56.3,
+   "dollar_saved_per_valuation_median": 16247
+  },
+  "v2_vs_random": {
+   "wilcoxon_p": 3.94e-33,
+   "median_log_err_diff_ci95": [
+    -0.091,
+    -0.046
+   ],
+   "share_closer_pct": 68.0,
+   "dollar_saved_per_valuation_median": 90508
+  },
+  "v1_vs_random": {
+   "wilcoxon_p": 1.2e-17,
+   "median_log_err_diff_ci95": [
+    -0.061,
+    -0.023
+   ],
+   "share_closer_pct": 63.2,
+   "dollar_saved_per_valuation_median": 75278
+  }
+ },
+ "by_quarter": [
+  {
+   "quarter": "2024 Q4",
+   "n": 34,
+   "v1": 35.4,
+   "v2": 21.6,
+   "random": 50.9
+  },
+  {
+   "quarter": "2025 Q1",
+   "n": 139,
+   "v1": 30.5,
+   "v2": 25.4,
+   "random": 35.0
+  },
+  {
+   "quarter": "2025 Q2",
+   "n": 159,
+   "v1": 30.9,
+   "v2": 36.5,
+   "random": 35.6
+  },
+  {
+   "quarter": "2025 Q3",
+   "n": 154,
+   "v1": 29.8,
+   "v2": 27.4,
+   "random": 35.0
+  },
+  {
+   "quarter": "2025 Q4",
+   "n": 167,
+   "v1": 27.7,
+   "v2": 29.4,
+   "random": 34.7
+  },
+  {
+   "quarter": "2026 Q1",
+   "n": 153,
+   "v1": 32.4,
+   "v2": 28.9,
+   "random": 38.8
+  },
+  {
+   "quarter": "2026 Q2",
+   "n": 127,
+   "v1": 32.7,
+   "v2": 25.5,
+   "random": 36.7
+  },
+  {
+   "quarter": "2026 Q3",
+   "n": 74,
+   "v1": 24.4,
+   "v2": 18.8,
+   "random": 33.0
+  }
+ ],
+ "by_borough": [
+  {
+   "borough": "Bronx",
+   "n": 255,
+   "v1": 32.4,
+   "v2": 34.5,
+   "random": 33.4
+  },
+  {
+   "borough": "Brooklyn",
+   "n": 267,
+   "v1": 30.0,
+   "v2": 26.1,
+   "random": 48.8
+  },
+  {
+   "borough": "Manhattan",
+   "n": 53,
+   "v1": 41.1,
+   "v2": 35.2,
+   "random": 42.9
+  },
+  {
+   "borough": "Queens",
+   "n": 287,
+   "v1": 29.9,
+   "v2": 22.4,
+   "random": 32.4
+  },
+  {
+   "borough": "Staten Island",
+   "n": 145,
+   "v1": 27.1,
+   "v2": 23.2,
+   "random": 30.8
+  }
+ ],
+ "drift_v1": {
+  "slope_log_err_per_month": 0.00138,
+  "p": 0.466,
+  "pct_points_per_year": 1.66
+ },
+ "drift_v2": {
+  "slope_log_err_per_month": 0.00065,
+  "p": 0.715,
+  "pct_points_per_year": 0.78
+ }
+}

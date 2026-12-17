@@ -8,7 +8,7 @@ sales2026  DOF rolling sales (usep-8jbt), vacant land (class V*) over $100K from
            BBL from borough/block/lot, PLUTO zoning and lot area, zoning-table FAR -> BSF, multi-lot sales grouped by
            date + borough + price, usable = every lot's FAR resolved, outlier = land < 1,000 SF or $/BSF outside the
            borough's 1st-99th percentile. Adds NTA 2020 (point in polygon), subway distance, DOB NB filings, foot traffic.
-structure  lotwise/data-structure-comps/lotwise_structure_comps_mn_bk.json -> structure_comps (v4: Manhattan + Brooklyn, real only;
+structure  lotwise/data-structure-comps/lotwise_structure_comps_mn_bk_v5.json -> structure_comps (v5 = v4 + ACRIS Batch 3. v4: Manhattan + Brooklyn, real only;
            synthetic rows, if any, are tagged is_synthetic). Upserts on source_ref, so re-running is safe."""
 import argparse
 import json
@@ -21,10 +21,10 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 APP = Path(__file__).resolve().parents[1]
-ROOT = APP
-COMPS_JSON = APP / "data" / "structure-comps" / "lotwise_structure_comps_mn_bk.json"
+ROOT = APP.parents[1]
+COMPS_JSON = ROOT / "lotwise" / "data-structure-comps" / "lotwise_structure_comps_mn_bk_v5.json"   # v5 adds ACRIS Batch 3 (2026-12-10)
 ENV = {}
-for line in (open(ROOT / ".env") if (ROOT / ".env").exists() else []):   # optional: copy .env.example to .env
+for line in open(ROOT / ".env"):
     line = line.strip()
     if line and not line.startswith("#") and "=" in line:
         k, v = line.split("=", 1)
@@ -247,12 +247,18 @@ def step_structure(cx):
     for r in d["structure_comps_rows"]:
         c = comps[r["source_ref"]]
         syn = bool(c.get("is_synthetic"))
+        if r["structure"] == "ground_lease" and not syn:                   # on the total value of the lease, see lease_totals.py
+            from lease_totals import lease_total
+            how, total = lease_total(c)
+            c = {**c, "comp_metric_value": round(total), "lease_total_source": how}
+            r = {**r, "price": round(total), "price_per_sf": round(total / float(r["sf"]), 4) if r["sf"] else None,
+                 "notes": "GL price = total value of the lease (present value of all rent), sf = lot BSF. " + str(c.get("notes") or "")}
         n["synthetic" if syn else "real"] += 1
         keep = ("comp_id", "synthetic_parent_id", "decision", "tier", "fit_weight", "transfer_mechanism", "rights_sf", "rights_sf_source",
                 "unused_bsf", "granting_lot_unused_bsf_est", "term_years_stated", "pv_term_years", "pv_discount_rate_assumed",
                 "implied_yr1_rent_flat", "implied_yr1_rent_2pct_bumps", "stated_annual_rent", "expiration_year", "gl_class",
                 "lease_event", "zr_sections", "special_district", "split_zone", "grantor_lessor", "grantee_lessee", "crfn",
-                "lots_in_deal", "all_bbls", "land_sf", "bsf_wide", "bsf_qah", "dob_nb_filings", "nta_name", "reason", "notes")
+                "lots_in_deal", "all_bbls", "land_sf", "bsf_wide", "bsf_qah", "dob_nb_filings", "nta_name", "reason", "notes", "lease_total_source")
         cx.execute("""INSERT INTO structure_comps (structure, source, source_ref, bbl, address, nta_code, deal_date, price, sf, price_per_sf,
                         verified, verified_by, lat, lon, notes, is_synthetic, fit_weight, comp_metric_value, comp_metric_sf, lot_bsf,
                         zonedist1, max_far, subway_dist_m, mih, detail)

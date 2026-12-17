@@ -20,13 +20,13 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 APP = Path(__file__).resolve().parents[1]
-ROOT = APP                                               # repo root (.env lives here)
-BATCH1 = APP / "data" / "batch1"
-sys.path.insert(0, str(APP))
+ROOT = APP.parents[1]                                    # WebAppDev
+BATCH1 = ROOT / "lotwise" / "data-batch1" / "csv"
+sys.path.insert(0, str(APP / "api"))
 from lotwise.auth import hash_password                   # noqa: E402
 
 ENV = {}
-for line in (open(ROOT / ".env") if (ROOT / ".env").exists() else []):   # optional: copy .env.example to .env
+for line in open(ROOT / ".env"):
     line = line.strip()
     if line and not line.startswith("#") and "=" in line:
         k, v = line.split("=", 1)
@@ -63,7 +63,7 @@ def hav_m(a, b, c, d):
 def load_reference(cx):
     print("far_lookup ...", flush=True)
     cx.execute("TRUNCATE far_lookup")
-    with open(APP / "data" / "reference" / "zoning_far_lookup.csv") as f:
+    with open(APP / "data" / "zoning_far_lookup.csv") as f:
         cols = ["zoning_code", "table_kind", "residential_equivalent", "resid_far_narrow", "resid_far_wide", "wide_narrow_differs",
                 "qah_far_narrow", "qah_far_wide", "commercial_far", "manufacturing_far", "max_far_narrow", "max_far_use",
                 "max_far_qah_narrow"]
@@ -240,7 +240,7 @@ def load_market_index(cx):
 # ---------------------------------------------------------------- seed
 def seed(cx):
     print("seed admins / placeholders / settings ...", flush=True)
-    for u in [x for x in ENV.get("LOTWISE_SEED_ADMINS", "").split(",") if x]:   # admin usernames from .env, none by default
+    for u in ("dev", "ali", "mukund", "mohamed"):
         cx.execute("""INSERT INTO users (username, full_name, role, password_hash) VALUES (%s,%s,'admin',%s)
                       ON CONFLICT (username) DO NOTHING""", (u, u.capitalize(), hash_password(ENV["LOTWISE_SEED_ADMIN_PASSWORD"])))
     cx.execute("""INSERT INTO nta_multiples (nta_code, multiple, is_placeholder, notes)

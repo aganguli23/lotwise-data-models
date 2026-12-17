@@ -1,5 +1,6 @@
-# Mac-only training extras (the API never imports these)
+# Mac-only training extras (the API on the e2-micro never imports these)
+catboost==1.2.8
 scikit-learn==1.6.1
-scipy
 numpy==2.2.6
 pandas==2.2.3
+torch==2.7.1

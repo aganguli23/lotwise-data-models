@@ -1,65 +1,55 @@
-# Lotwise data and models (final_simple)
+# Lotwise: data and models
 
-The data and models behind Lotwise's **final_simple** valuation service, without the web app. The deployed app lives in
-its own repo ([aganguli23/PiPAIFall2026-002-5](https://github.com/aganguli23/PiPAIFall2026-002-5)); this repo holds what
-it is built from, so the data and the models can be rebuilt, retrained and evaluated on their own.
+The model behind https://35.211.113.29/lotwise/ (app code: https://github.com/aganguli23/PiPAIFall2026-002-5). Lotwise prices New York development land per buildable square foot from real past sales, and prices air rights, ground leases and the brokers to call from that land value.
 
-Snapshot: 2026-12-03, the same data and models the deployed final_simple app runs on.
+The earlier simple model (k-means segments and a regression comp picker) is kept on the `final-simple` branch.
 
-## What the models do
+## What is here
 
-Lotwise values New York City development sites in dollars per buildable square foot ($/BSF).
-
-1. **Land value ($/BSF).** Five comparable development-site sales are picked and weighted, and their weighted average
-   $/BSF is the land value. No multiple is applied to it.
-   - Comp universe: any NYC Department of Finance sale over $100K with a new building (NB) or demolition (DM) permit
-     filed on the lot after the sale and before the valuation date. Junk sales are removed (condo unit and co-op share
-     resales, piecemeal resales of one lot, same-day split deeds, prices under 10% of the borough median).
-   - A comp must have sold in the 2 years before the valuation date, sit in the same borough within about 5 km, have
-     25 ft or more of frontage and 0.5x to 2x the subject's frontage.
-   - Picker (final_simple): k-means market segments as a gate, then a linear regression that sets comp weights to
-     minimize $/BSF error (`models/train_simple_picker.py`, exported to `lotwise/model_store/simple_picker.json`).
-2. **Air rights and ground lease.** Applied after land value, never scored for accuracy:
-   - Air rights price per SF = land $/BSF x the air rights multiple (default 50%).
-   - Ground lease year-1 rent = land value x the ground lease multiple (default 4%).
-   - Each multiple is the default shifted by real Manhattan and Brooklyn deals (`data/structure-comps/`) with a ridge
-     linear regression on lot features plus a neighborhood shift that spreads to adjacent neighborhoods, then hard
-     capped at 20-75% (air rights) and 2-10% (ground lease). See `lotwise/calibrate_v2.py` (`structure_multiples_from`).
-   - Nearby real deals within 1 mile and 2 years sway the result (`lotwise/engines/devsite.py`, `structure_per_unit`).
-
-## Accuracy (held-out $/BSF only)
-
-The newest sales (from 2024-12-13) are the test set; the picker trained only on older sales. Each test sale is valued
-as of its own date and compared with its actual $/BSF (`models/eval_dollar_bsf.py`). Typical miss (median absolute
-error) on 1,007 sales: **30.4%**, against 36.4% for 5 random comps.
-
-## Layout
-
-| Path | What it is |
+| Folder | What |
 |---|---|
-| `data/tables/*.csv.gz` | Database tables: `dev_site_sales` (the comp universe, with `exclude_reason` for junk), `comp_features`, `lot_profiles` (360-factor lot profiles and PCA scores), `structure_comps`, `nta_structure_multiples`, `structure_factors`, `model_registry`, NTA polygons list and adjacency, FAR lookup, reference grids (ACS by tract, E-designations, crime, subway, pedestrian counts), `market_index` |
-| `data/structure-comps/` | Real air rights and ground lease deals (ACRIS OCR review + Traded), audit workbooks, build scripts |
-| `data/batch1/` | The original batch-1 development-site sales and lots |
-| `data/reference/` | Zoning FAR lookup and zone codes |
-| `db/schema.sql` | Postgres schema |
-| `lotwise/` | The valuation engine the models need (comp rules, picker, calibration, structure multiples) |
-| `lotwise/model_store/` | Trained models: `simple_picker.json`, `structure_ranker.py`, lot profile vocabulary and PCA |
-| `models/` | Training and evaluation scripts |
-| `pipelines/` | Data builds: universe, junk cleanup, lot profiles, structure comps load |
-| `package/` | What the app receives: `lotwise_model.py` (the fitted model as plain numbers, written by `export_model.py`), `valuation_rules.py` (how it values a lot, and the asking price decision), `INTEGRATION.md` (instructions for the app). `data_sql.py` and `check_package.py` check the package against the full engine. |
+| `models/chain/` | Training of the land model: `chain.py` (layers 1 to 4), `blend.py` (the 3.5 and 10.5 year copies), `ship.py` (writes the trained model), `handover.py`, `history_check.py`. Inputs allowed per layer in `universe.json` |
+| `models/chain_study/` | Every test behind the design: factor study, layer ablation, baselines (`linear_picker.py`, 8 closest, random, city assessments), window and step 4 studies |
+| `models/brokers/` | Broker ranking: `pairs.py` (logistic regression on 48,657 pairs of deals) |
+| `models/areas/` | Shared training base: sale universe, fundamentals, yearly walk-forward |
+| `pipelines/` | Data building: development site sales matched to permits (`universe_cre.py`, `deed_facts.py`), broker deals, professionals |
+| `engine/engines/` | The live engine the app runs: `land.py` (land value), `devsite.py` (land, air rights, ground lease), `brokers.py` (ranking and paid spots) |
+| `engine/model_store/` | The trained models: `land_model.json` and one file per year in `years/`, `broker_model.json` |
+| `data/` | Exports of the tables the models use: 16,689 development site sales, 263 air rights and ground lease deals, 214 neighborhood multiples, 914 broker deals, 190 appraisers and environmental firms |
+| `db/schema.sql` | The database schema |
+| `docs/Lotwise_Factor_Study.docx` | Every input, the research or test behind it, and what was thrown out |
 
-## Run it
+## The land model
 
-```bash
-python3 -m venv .venv && .venv/bin/pip install -r models/requirements.txt
-cp .env.example .env            # only needed to rebuild from NYC Open Data
-./load_tables.sh lotwise_simple # Postgres: schema + all tables
-export LOTWISE_DATABASE_URL=postgresql:///lotwise_simple
-cd models && ../.venv/bin/python train_simple_picker.py              # retrain the picker (add --activate-if-better to use it)
-../.venv/bin/python eval_dollar_bsf.py --from 2024-12-13 --out preds.json   # held-out $/BSF accuracy
-```
+| Layer | Plain question | X | Y |
+|---|---|---|---|
+| 1 Fundamentals | What should a lot like this sell for on its own facts? | 147 lot facts as known 90 days before the sale | log price per buildable SF |
+| 2 Evidence | Is this past sale a fair guide to the owner's price? | 43 facts about the sale, mostly its price against its own facts | how far off it would be as a comp |
+| 3 Adjustment | What would that sale have fetched as the owner's lot? | layer 1 gap between lot and sale | the lot's real price (one learned share, 0.81 and 0.73) |
+| 4 Selection | Which 4 to 8 sales count? | trust, layer 1 gap, years, distance | same target, fitted with layer 3. The picked sales count equally |
 
-To repackage after retraining: `.venv/bin/python package/export_model.py`, then `package/check_package.py`.
+Two copies of all four layers are trained on the last 3.5 and the last 10.5 years and averaged before sales are picked. Comps: same borough, within 1.5 miles and 5 years, frontage of 25 ft or more, and a new building or demolition permit within 2 years of the sale. Fewer than 4 usable sales gives no value. Retrained every October, phased in 25% a month from November to February.
 
-No API keys, logins or user data are in this repo. Users, sessions, valuations and broker contacts stay in the app's
-database only.
+**Backtest**, 2,863 sales from 2016 to 2024, each valued only by models trained on earlier sales, with fixed-length rolling windows. Inputs and settings were chosen on 2003 to 2015 sales.
+
+| Method | Median miss | Within 25% |
+|---|---|---|
+| Lotwise | 28.1% | 45% |
+| Linear regression comp picker | 32.7% | 39% |
+| 8 closest comps | 36.5% | 35% |
+| City assessments, level corrected | 59.7% | 21% |
+
+## Other models
+
+| Model | Method | Result |
+|---|---|---|
+| Air rights | BYM2 spatial model on 114 deals, blended with up to 3 nearby deals | median miss 24%, against 40% for a flat 50% of land value |
+| Ground lease | BYM2 spatial model on 132 deals (total recorded lease value) | median miss 59%, against 61% for a flat 60% |
+| Range | quantile regression on the spread, gap and copy disagreement of the picked sales | held 69% of later sales, target 67% |
+| Broker ranking | logistic regression on pairs of deals; each firm ranked by its closest match | the real broker is in the top 3 for 65% of 193 past sales |
+
+Paid broker spots: only the 10 best fitting firms for a lot are in the draw, and each spot is drawn by lottery weighted by monthly bid, on top of the broker plan.
+
+## Run
+
+Training runs on a Mac with Python 3.11, CatBoost and the database built by `pipelines/`. See `models/README.md` and the app repo's README for the full commands.
