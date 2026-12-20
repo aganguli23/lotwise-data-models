@@ -13,7 +13,7 @@ The earlier simple model (k-means segments and a regression comp picker) is kept
 | `models/brokers/` | Broker ranking: `pairs.py` (logistic regression on 48,657 pairs of deals) |
 | `models/areas/` | Shared training base: sale universe, fundamentals, yearly walk-forward |
 | `pipelines/` | Data building: development site sales matched to permits (`universe_cre.py`, `deed_facts.py`), broker deals, professionals |
-| `engine/engines/` | The live engine the app runs: `land.py` (land value), `devsite.py` (land, air rights, ground lease), `brokers.py` (ranking and paid spots) |
+| `engine/engines/` | The live engine the app runs: `land.py` (land value), `devsite.py` (land, air rights, ground lease), `brokers.py` (merit-only broker ranking) |
 | `engine/model_store/` | The trained models: `land_model.json` and one file per year in `years/`, `broker_model.json` |
 | `data/` | Exports of the tables the models use: 16,689 development site sales, 263 air rights and ground lease deals, 214 neighborhood multiples, 914 broker deals, 190 appraisers and environmental firms |
 | `db/schema.sql` | The database schema |
@@ -48,7 +48,7 @@ Two copies of all four layers are trained on the last 3.5 and the last 10.5 year
 | Range | quantile regression on the spread, gap and copy disagreement of the picked sales | held 69% of later sales, target 67% |
 | Broker ranking | logistic regression on pairs of deals; each firm ranked by its closest match | the real broker is in the top 3 for 65% of 193 past sales |
 
-Paid broker spots: only the 10 best fitting firms for a lot are in the draw, and each spot is drawn by lottery weighted by monthly bid, on top of the broker plan.
+No paid placement: the broker list a seller sees is merit only, and no payment changes who is shown or the order. Brokers pay flat subscriptions instead: $250 a month for the platform tier (analytics and public-record lead lists) or $500 a month for the data marketplace (bidding on aggregated New York market data).
 
 ## Run
 
